@@ -1,0 +1,16 @@
+/.env
+/mail_server/.env
+/mail_server/maildir/
+/mail_server/fastapi_api/.venv/
+**/__pycache__/
+*.pyc
+/.pytest_cache/
+
+/mail_server/frontend/node_modules/
+/mail_server/frontend/dist/
+/mail_server/frontend/.env
+
+/.vscode/
+/.idea/
+*.log
+.DS_Store
