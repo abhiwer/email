@@ -1,0 +1,40 @@
+FROM python:3.11-slim AS base
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+WORKDIR /app
+
+FROM base AS builder
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends build-essential \
+    && rm -rf /var/lib/apt/lists/*
+COPY fastapi_api/requirements.txt fastapi_api/requirements.txt
+RUN pip install --upgrade pip \
+    && pip wheel --no-cache-dir --wheel-dir /wheels -r fastapi_api/requirements.txt
+
+FROM base AS runtime
+COPY --from=builder /wheels /wheels
+RUN pip install --no-cache-dir /wheels/* \
+    && rm -rf /wheels
+COPY fastapi_api /app/fastapi_api
+COPY migrations /app/migrations
+RUN mkdir -p /app/maildir \
+    && adduser --disabled-password --gecos "" appuser \
+    && chown -R appuser:appuser /app
+USER appuser
+ENV PYTHONPATH=/app/fastapi_api
+WORKDIR /app/fastapi_api
+
+FROM runtime AS api
+EXPOSE 8000
+CMD ["python", "-m", "app.main"]
+
+FROM runtime AS smtp
+EXPOSE 2525
+CMD ["python", "-m", "app.services.inbound_smtp"]
+
+FROM runtime AS imap
+EXPOSE 8143
+CMD ["python", "-m", "app.services.imap_server"]
+
+FROM runtime AS worker
+CMD ["python", "-m", "app.services.outbound_worker"]
