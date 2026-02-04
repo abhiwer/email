@@ -93,7 +93,7 @@ export default function Security() {
 
   return (
     <div className="mx-auto w-full max-w-3xl px-6 py-10">
-      <div className="rounded-2xl border border-[#eadccc] bg-white p-8 shadow-[0_20px_60px_-40px_rgba(15,23,42,0.4)]">
+      <div className="app-panel rounded-2xl p-8">
         <h1 className="text-2xl font-semibold text-[#1b1b22]">Security</h1>
         <p className="mt-2 text-sm text-[#6a6a76]">
           Manage multi-factor authentication for your account.

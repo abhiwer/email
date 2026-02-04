@@ -6,12 +6,19 @@
 
 html, body, #root {
   height: 100%;
-  background-color: #f9fafb; /* Fallback for bg-gray-50 */
+  background-color: #f4efe6;
 }
 
 :root {
   --font-display: "Unbounded", "Space Grotesk", "Segoe UI", sans-serif;
   --font-body: "Space Grotesk", "Segoe UI", sans-serif;
+  --ink-900: #1b1b22;
+  --ink-700: #3f3f4a;
+  --sand-100: #f6f1ea;
+  --sand-200: #fbf5eb;
+  --accent-500: #ff8a5a;
+  --accent-600: #ff6b3d;
+  --sea-400: #6fb2b2;
 }
 
 .font-display {
@@ -20,6 +27,23 @@ html, body, #root {
 
 .font-body {
   font-family: var(--font-body);
+}
+
+.app-shell {
+  background:
+    radial-gradient(1200px 700px at 8% -10%, rgba(255, 198, 130, 0.45), transparent 60%),
+    radial-gradient(900px 700px at 92% 8%, rgba(111, 178, 178, 0.28), transparent 55%),
+    linear-gradient(180deg, #fbf6ee 0%, #f2eadf 100%);
+}
+
+.app-panel {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(234, 220, 204, 0.9);
+  box-shadow: 0 28px 55px -40px rgba(16, 24, 40, 0.55);
+}
+
+.accent-glow {
+  box-shadow: 0 16px 28px -20px rgba(255, 138, 90, 0.65);
 }
 
 @keyframes floaty {

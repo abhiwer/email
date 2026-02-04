@@ -20,7 +20,13 @@ from webauthn.helpers.structs import (
     UserVerificationRequirement,
 )
 
-from app.core.security import create_token, hash_password, verify_password
+from app.core.security import (
+    create_token,
+    hash_password,
+    normalize_email,
+    validate_password_strength,
+    verify_password,
+)
 from app.db import get_pool
 from app.features.auth.deps import get_current_user_id
 from app.features.auth.schemas import (
@@ -50,13 +56,18 @@ async def register(
     payload: RegisterPayload,
     pool=Depends(get_pool),
 ) -> Dict[str, Any]:
+    try:
+        validate_password_strength(payload.password)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     password_hash = hash_password(payload.password)
+    email = normalize_email(payload.email)
 
     async with pool.acquire() as conn:
         async with conn.transaction():
             user = await conn.fetchrow(
                 "INSERT INTO users (email, password_hash) VALUES ($1, $2) RETURNING *",
-                payload.email,
+                email,
                 password_hash,
             )
             await ensure_default_mailboxes(conn, user["id"])
@@ -70,20 +81,21 @@ async def login(
 ) -> LoginResponse:
     client_ip = request.client.host if request.client else "unknown"
     now = datetime.now(timezone.utc)
+    email = normalize_email(payload.email)
     async with pool.acquire() as conn:
-        if await is_login_rate_limited(conn, payload.email, client_ip, now):
+        if await is_login_rate_limited(conn, email, client_ip, now):
             raise HTTPException(status_code=429, detail="Too many login attempts")
 
         user = await conn.fetchrow(
-            "SELECT * FROM users WHERE email = $1", payload.email
+            "SELECT * FROM users WHERE email = $1", email
         )
 
     if not user:
-        await record_login_attempt(pool, payload.email, client_ip, now)
+        await record_login_attempt(pool, email, client_ip, now)
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     if not verify_password(payload.password, user["password_hash"]):
-        await record_login_attempt(pool, payload.email, client_ip, now)
+        await record_login_attempt(pool, email, client_ip, now)
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     if user["email_verified_at"] is None:
@@ -96,10 +108,10 @@ async def login(
         if not payload.mfa_code:
             raise HTTPException(status_code=401, detail="MFA required")
         if not verify_totp_code(user["mfa_secret"], payload.mfa_code):
-            await record_login_attempt(pool, payload.email, client_ip, now)
+            await record_login_attempt(pool, email, client_ip, now)
             raise HTTPException(status_code=401, detail="Invalid MFA code")
 
-    await clear_login_attempts(pool, payload.email, client_ip)
+    await clear_login_attempts(pool, email, client_ip)
 
     token = create_token(str(user["id"]), request.app.state.config.jwt_secret)
     return LoginResponse(token=token)
@@ -110,7 +122,8 @@ async def request_password_reset(
     payload: PasswordResetRequestPayload, pool=Depends(get_pool)
 ) -> PasswordResetRequestResponse:
     async with pool.acquire() as conn:
-        user = await conn.fetchrow("SELECT id FROM users WHERE email = $1", payload.email)
+        email = normalize_email(payload.email)
+        user = await conn.fetchrow("SELECT id FROM users WHERE email = $1", email)
         if not user:
             return PasswordResetRequestResponse(reset_token=None)
 
@@ -142,6 +155,10 @@ async def confirm_password_reset(
     payload: PasswordResetConfirmPayload, pool=Depends(get_pool)
 ) -> Response:
     now = datetime.now(timezone.utc)
+    try:
+        validate_password_strength(payload.new_password)
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
     async with pool.acquire() as conn:
         async with conn.transaction():
             row = await conn.fetchrow(
@@ -178,9 +195,10 @@ async def request_email_verification(
     payload: EmailVerificationRequestPayload, pool=Depends(get_pool)
 ) -> EmailVerificationRequestResponse:
     async with pool.acquire() as conn:
+        email = normalize_email(payload.email)
         user = await conn.fetchrow(
             "SELECT id, email_verified_at FROM users WHERE email = $1",
-            payload.email,
+            email,
         )
         if not user or user["email_verified_at"] is not None:
             return EmailVerificationRequestResponse(verification_token=None)
@@ -409,13 +427,14 @@ async def webauthn_login_options(
     client_ip = request.client.host if request.client else "unknown"
     now = datetime.now(timezone.utc)
     async with pool.acquire() as conn:
-        if await is_login_rate_limited(conn, payload.email, client_ip, now):
+        email = normalize_email(payload.email)
+        if await is_login_rate_limited(conn, email, client_ip, now):
             raise HTTPException(status_code=429, detail="Too many login attempts")
 
-        user = await conn.fetchrow("SELECT * FROM users WHERE email = $1", payload.email)
+        user = await conn.fetchrow("SELECT * FROM users WHERE email = $1", email)
 
     if not user or not verify_password(payload.password, user["password_hash"]):
-        await record_login_attempt(pool, payload.email, client_ip, now)
+        await record_login_attempt(pool, email, client_ip, now)
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
     if user["email_verified_at"] is None:
@@ -464,8 +483,9 @@ async def webauthn_login_verify(
     pool=Depends(get_pool),
 ) -> LoginResponse:
     client_ip = request.client.host if request.client else "unknown"
+    email = normalize_email(payload.email)
     async with pool.acquire() as conn:
-        user = await conn.fetchrow("SELECT * FROM users WHERE email = $1", payload.email)
+        user = await conn.fetchrow("SELECT * FROM users WHERE email = $1", email)
         if not user:
             raise HTTPException(status_code=401, detail="Invalid credentials")
 
@@ -515,7 +535,7 @@ async def webauthn_login_verify(
             credential_id,
         )
 
-    await clear_login_attempts(pool, payload.email, client_ip)
+    await clear_login_attempts(pool, email, client_ip)
 
     token = create_token(str(user["id"]), request.app.state.config.jwt_secret)
     return LoginResponse(token=token)

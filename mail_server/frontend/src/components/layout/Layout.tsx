@@ -3,9 +3,9 @@ import { Sidebar } from './Sidebar';
 
 export default function Layout() {
   return (
-    <div className="flex h-screen overflow-hidden bg-[#f6f1ea]">
+    <div className="app-shell flex h-screen overflow-hidden text-[#1b1b22]">
       <Sidebar />
-      <main className="flex-1 overflow-hidden bg-[#f6f1ea]">
+      <main className="flex-1 overflow-hidden">
         <Outlet />
       </main>
     </div>

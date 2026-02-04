@@ -41,7 +41,7 @@ export default function Compose() {
       </div>
 
       <div className="flex-1 overflow-y-auto px-10 py-8">
-        <div className="mx-auto max-w-3xl rounded-3xl border border-[#f1e5d6] bg-white/90 p-8 shadow-[0_30px_60px_-38px_rgba(16,24,40,0.5)]">
+        <div className="app-panel mx-auto max-w-3xl rounded-3xl p-8">
           <div className="space-y-6">
             <div>
               <label className="text-xs font-semibold uppercase tracking-[0.2em] text-[#4b4b56]">To</label>

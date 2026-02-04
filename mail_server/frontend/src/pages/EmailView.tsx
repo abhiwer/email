@@ -111,26 +111,30 @@ export default function EmailView() {
   };
 
   return (
-    <div className="flex h-full flex-col bg-white">
-      <div className="flex h-16 items-center border-b border-gray-100 px-6 bg-white sticky top-0 z-10">
-        <button 
+    <div className="flex h-full flex-col bg-[#f6f1ea]">
+      <div className="sticky top-0 z-10 flex h-16 items-center border-b border-[#eadccc] bg-[#fdf9f2]/80 px-6 backdrop-blur">
+        <button
           onClick={() => navigate(-1)}
-          className="mr-4 rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+          className="mr-4 rounded-full p-2 text-[#8a8a97] hover:bg-white/70 hover:text-[#1b1b22] transition"
         >
           <ArrowLeft className="h-5 w-5" />
         </button>
         <div className="flex-1 min-w-0">
-          <h1 className="text-lg font-bold text-gray-900 truncate">{email?.subject || 'No subject'}</h1>
+          <h1 className="truncate text-lg font-semibold text-[#1b1b22]">{email?.subject || 'No subject'}</h1>
         </div>
         <button
           onClick={() => trashMutation.mutate()}
-          className="ml-4 rounded-full p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600 transition-colors"
+          className="ml-4 rounded-full p-2 text-[#8a8a97] hover:bg-white/70 hover:text-[#1b1b22] transition"
         >
           <Trash2 className="h-5 w-5" />
         </button>
         <button
           onClick={() => flagMutation.mutate(!email?.is_flagged)}
-          className={`ml-2 rounded-full p-2 transition-colors ${email?.is_flagged ? 'text-yellow-500 bg-yellow-50' : 'text-gray-400 hover:bg-gray-100 hover:text-gray-600'}`}
+          className={`ml-2 rounded-full p-2 transition-colors ${
+            email?.is_flagged
+              ? 'text-[#ffb45f] bg-[#fff1da]'
+              : 'text-[#8a8a97] hover:bg-white/70 hover:text-[#1b1b22]'
+          }`}
         >
           <Star className="h-5 w-5" />
         </button>
@@ -139,15 +143,15 @@ export default function EmailView() {
         <div className="mx-auto max-w-3xl">
           <div className="mb-8 flex items-start justify-between">
             <div className="flex items-center">
-              <div className="mr-4 h-12 w-12 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center text-white font-bold text-lg shadow-md">
+              <div className="mr-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-[#ff8a5a] via-[#ff9b56] to-[#ffb45f] text-lg font-bold text-[#1b1b22] shadow-lg shadow-[#ff9b56]/30">
                 {email?.sender?.[0]?.toUpperCase() || 'S'}
               </div>
               <div>
-                <p className="font-bold text-gray-900 text-lg">{email?.sender || 'Unknown sender'}</p>
-                <p className="text-sm text-gray-500 font-medium">{email?.recipients?.join(', ') || 'No recipients'}</p>
+                <p className="text-lg font-semibold text-[#1b1b22]">{email?.sender || 'Unknown sender'}</p>
+                <p className="text-sm font-medium text-[#6a6a76]">{email?.recipients?.join(', ') || 'No recipients'}</p>
               </div>
             </div>
-            <span className="text-sm text-gray-400 font-medium bg-gray-50 px-3 py-1 rounded-full">
+            <span className="rounded-full bg-white/70 px-3 py-1 text-sm font-medium text-[#7a7a86]">
               {email?.created_at
                 ? new Date(email.created_at).toLocaleString()
                 : 'Unknown time'}
@@ -165,8 +169,8 @@ export default function EmailView() {
                     }
                     className={`rounded-full border px-3 py-1 text-xs font-semibold transition ${
                       isActive
-                        ? 'border-indigo-200 bg-indigo-50 text-indigo-700'
-                        : 'border-gray-200 text-gray-500 hover:border-indigo-200 hover:text-indigo-600'
+                        ? 'border-[#ffb780] bg-[#fff1e1] text-[#b4572e]'
+                        : 'border-[#eadccc] text-[#7a7a86] hover:border-[#ffb780] hover:text-[#1b1b22]'
                     }`}
                     style={
                       label.color
@@ -185,8 +189,8 @@ export default function EmailView() {
             </div>
           )}
           {attachments.length > 0 && (
-            <div className="mb-6 rounded-2xl border border-gray-100 bg-gray-50 px-5 py-4">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-gray-400">
+            <div className="mb-6 rounded-2xl border border-[#eadccc] bg-[#fff6ea] px-5 py-4">
+              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-[0.2em] text-[#a07a5a]">
                 <Paperclip className="h-4 w-4" />
                 Attachments
               </div>
@@ -197,11 +201,11 @@ export default function EmailView() {
                     onClick={() =>
                       downloadAttachment(token ?? '', emailId ?? '', attachment.id)
                     }
-                    className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-4 py-3 text-left text-sm text-gray-700 transition hover:border-indigo-200 hover:text-indigo-600"
+                    className="flex items-center justify-between rounded-xl border border-[#eadccc] bg-white px-4 py-3 text-left text-sm text-[#4b4b56] transition hover:border-[#ffb780] hover:text-[#1b1b22]"
                   >
                     <div className="min-w-0">
                       <div className="truncate font-semibold">{attachment.filename}</div>
-                      <div className="text-xs text-gray-400">
+                      <div className="text-xs text-[#9b9baa]">
                         {attachment.content_type} · {formatSize(attachment.size)}
                       </div>
                     </div>
@@ -211,19 +215,19 @@ export default function EmailView() {
               </div>
             </div>
           )}
-          <div className="prose prose-slate max-w-none">
+          <div className="app-panel rounded-3xl px-6 py-5">
             {emailQuery.isError ? (
-              <p className="text-gray-600 leading-relaxed">
+              <p className="leading-relaxed text-[#6a6a76]">
                 {emailQuery.error instanceof Error ? emailQuery.error.message : 'Failed to load message.'}
               </p>
             ) : rawQuery.isLoading ? (
-              <p className="text-gray-600 leading-relaxed">Loading message...</p>
+              <p className="leading-relaxed text-[#6a6a76]">Loading message...</p>
             ) : rawQuery.isError ? (
-              <p className="text-gray-600 leading-relaxed">
+              <p className="leading-relaxed text-[#6a6a76]">
                 {rawQuery.error instanceof Error ? rawQuery.error.message : 'Failed to load content.'}
               </p>
             ) : (
-              <pre className="whitespace-pre-wrap text-sm text-gray-700">
+              <pre className="whitespace-pre-wrap text-sm text-[#2f2f38]">
                 {rawQuery.data || 'No content available.'}
               </pre>
             )}
